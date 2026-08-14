@@ -26,6 +26,17 @@ const bookingSchema = new mongoose.Schema(
       min: 0,
     },
 
+    // Razorpay payment details
+    razorpayOrderId: {
+      type: String,
+      required: true,
+    },
+
+    razorpayPaymentId: {
+      type: String,
+      required: true,
+    },
+
     status: {
       type: String,
       enum: ["confirmed", "cancelled"],

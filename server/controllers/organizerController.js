@@ -273,6 +273,11 @@ const updateEvent = async (req, res) => {
         totalTickets - ticketsSold
     }
 
+    // Organizer changes require admin approval again
+if (event.status === "approved") {
+  event.status = "pending"
+}
+
     await event.save()
 
     res.status(200).json({
@@ -374,17 +379,18 @@ const getEventBookings = async (
       })
     }
 
-    const bookings = await Booking.find({
-      event: event._id,
-      status: "confirmed",
-    })
-      .populate(
-        "user",
-        "name email"
-      )
-      .sort({
-        createdAt: -1,
-      })
+  const bookings = await Booking.find({
+  event: event._id,
+  status: "confirmed",
+})
+  .populate("user", "name email")
+  .populate(
+    "event",
+    "title city venue ticketPrice image date time"
+  )
+  .sort({
+    createdAt: -1,
+  })
 
     res.status(200).json({
       success: true,

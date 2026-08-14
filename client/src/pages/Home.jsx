@@ -1,7 +1,18 @@
+import { useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
+
 import CategoryCard from "../components/events/CategoryCard"
 import EventCard from "../components/events/EventCard"
 
 function Home() {
+  const navigate = useNavigate()
+
+  const [search, setSearch] = useState("")
+
+  // ========================================
+  // Categories
+  // ========================================
+
   const categories = [
     {
       icon: "🎵",
@@ -25,15 +36,19 @@ function Home() {
     },
     {
       icon: "🎨",
-      title: "Workshops",
+      title: "Workshop",
       count: 43,
     },
     {
       icon: "🎭",
-      title: "Theatre",
+      title: "Other",
       count: 31,
     },
   ]
+
+  // ========================================
+  // Featured Events
+  // ========================================
 
   const events = [
     {
@@ -65,11 +80,49 @@ function Home() {
     },
   ]
 
+  // ========================================
+  // Search
+  // ========================================
+
+  const handleSearch = (e) => {
+    e?.preventDefault()
+
+    const trimmedSearch = search.trim()
+
+    if (!trimmedSearch) {
+      navigate("/events")
+      return
+    }
+
+    navigate(
+      `/events?search=${encodeURIComponent(
+        trimmedSearch
+      )}`
+    )
+  }
+
+  // ========================================
+  // Category
+  // ========================================
+
+  const handleCategoryClick = (category) => {
+    navigate(
+      `/events?category=${encodeURIComponent(
+        category
+      )}`
+    )
+  }
+
   return (
     <div className="bg-black text-white">
 
-      {/* Hero */}
+      {/* ========================================
+          Hero
+      ======================================== */}
+
       <section className="relative min-h-screen flex items-center overflow-hidden">
+
+        {/* Background */}
 
         <div
           className="absolute inset-0 bg-cover bg-center"
@@ -79,7 +132,11 @@ function Home() {
           }}
         />
 
+        {/* Overlay */}
+
         <div className="absolute inset-0 bg-black/65" />
+
+        {/* Content */}
 
         <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
 
@@ -97,42 +154,75 @@ function Home() {
             </h1>
 
             <p className="mt-6 text-lg md:text-xl text-gray-300 max-w-2xl">
-              Discover concerts, comedy shows, sports, conferences
-              and experiences happening around you.
+              Discover concerts, comedy shows, sports,
+              conferences and experiences happening around you.
             </p>
 
-            <div className="mt-10 bg-white rounded-2xl p-2 flex flex-col sm:flex-row max-w-2xl">
+
+            {/* ========================================
+                Search
+            ======================================== */}
+
+            <form
+              onSubmit={handleSearch}
+              className="mt-10 bg-white rounded-2xl p-2 flex flex-col sm:flex-row max-w-2xl"
+            >
 
               <input
                 type="text"
+                value={search}
+                onChange={(e) =>
+                  setSearch(e.target.value)
+                }
                 placeholder="Search events, artists, venues..."
                 className="flex-1 px-5 py-4 text-black outline-none rounded-xl"
               />
 
-              <button className="mt-2 sm:mt-0 px-7 py-4 bg-black text-white rounded-xl font-semibold hover:bg-gray-800 transition">
+              <button
+                type="submit"
+                className="mt-2 sm:mt-0 px-7 py-4 bg-black text-white rounded-xl font-semibold hover:bg-gray-800 transition"
+              >
                 Search
               </button>
 
-            </div>
+            </form>
+
+
+            {/* ========================================
+                Explore Events
+            ======================================== */}
 
             <div className="mt-6">
-              <button className="px-7 py-3.5 border border-white/40 rounded-xl font-semibold hover:bg-white hover:text-black transition">
-                Explore Events →
-              </button>
+
+              <Link
+                to="/events"
+                className="inline-flex items-center px-7 py-3.5 border border-white/40 rounded-xl font-semibold hover:bg-white hover:text-black transition"
+              >
+                Explore Events
+                <span className="ml-2 transition-transform duration-300 hover:translate-x-1">
+                  →
+                </span>
+              </Link>
+
             </div>
 
           </div>
 
         </div>
+
       </section>
 
 
-      {/* Categories */}
+      {/* ========================================
+          Categories
+      ======================================== */}
+
       <section className="max-w-7xl mx-auto px-6 py-24">
 
         <div className="flex items-end justify-between mb-10">
 
           <div>
+
             <p className="text-sm uppercase tracking-widest text-gray-500">
               Explore
             </p>
@@ -140,11 +230,23 @@ function Home() {
             <h2 className="text-3xl md:text-4xl font-bold mt-2">
               Browse by category
             </h2>
+
+            <p className="text-gray-500 mt-3">
+              Find experiences based on what you love.
+            </p>
+
           </div>
 
-          <button className="hidden md:block text-sm text-gray-400 hover:text-white">
-            View all →
-          </button>
+
+          {/* View all */}
+
+          <Link
+            to="/events"
+            className="hidden md:inline-flex text-sm text-gray-400 hover:text-white transition items-center gap-1"
+          >
+            View all
+            <span>→</span>
+          </Link>
 
         </div>
 
@@ -152,25 +254,58 @@ function Home() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
 
           {categories.map((category) => (
-            <CategoryCard
+
+            <button
               key={category.title}
-              icon={category.icon}
-              title={category.title}
-              count={category.count}
-            />
+              type="button"
+              onClick={() =>
+                handleCategoryClick(
+                  category.title
+                )
+              }
+              className="text-left focus:outline-none focus:ring-2 focus:ring-white/30 rounded-2xl"
+            >
+
+              <CategoryCard
+                icon={category.icon}
+                title={category.title}
+                count={category.count}
+              />
+
+            </button>
+
           ))}
+
+        </div>
+
+
+        {/* Mobile View All */}
+
+        <div className="mt-8 md:hidden">
+
+          <Link
+            to="/events"
+            className="inline-flex items-center text-sm text-gray-400 hover:text-white transition gap-1"
+          >
+            View all events
+            <span>→</span>
+          </Link>
 
         </div>
 
       </section>
 
 
-      {/* Featured Events */}
+      {/* ========================================
+          Featured Events
+      ======================================== */}
+
       <section className="max-w-7xl mx-auto px-6 pb-24">
 
         <div className="flex items-end justify-between mb-10">
 
           <div>
+
             <p className="text-sm uppercase tracking-widest text-gray-500">
               Don't miss out
             </p>
@@ -178,11 +313,23 @@ function Home() {
             <h2 className="text-3xl md:text-4xl font-bold mt-2">
               Featured events
             </h2>
+
+            <p className="text-gray-500 mt-3">
+              Handpicked experiences you might love.
+            </p>
+
           </div>
 
-          <button className="hidden md:block text-sm text-gray-400 hover:text-white">
-            View all →
-          </button>
+
+          {/* View all */}
+
+          <Link
+            to="/events"
+            className="hidden md:inline-flex text-sm text-gray-400 hover:text-white transition items-center gap-1"
+          >
+            View all
+            <span>→</span>
+          </Link>
 
         </div>
 
@@ -190,23 +337,43 @@ function Home() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
 
           {events.map((event) => (
+
             <EventCard
-              key={event.title}
+              key={event.id}
+              id={event.id}
               image={event.image}
               title={event.title}
               location={event.location}
               date={event.date}
               price={event.price}
-               id={event.id}
             />
+
           ))}
+
+        </div>
+
+
+        {/* Mobile View All */}
+
+        <div className="mt-8 md:hidden">
+
+          <Link
+            to="/events"
+            className="inline-flex items-center text-sm text-gray-400 hover:text-white transition gap-1"
+          >
+            View all events
+            <span>→</span>
+          </Link>
 
         </div>
 
       </section>
 
 
-      {/* Why EventX */}
+      {/* ========================================
+          Why EventX
+      ======================================== */}
+
       <section className="border-y border-white/10 bg-white/[0.02]">
 
         <div className="max-w-7xl mx-auto px-6 py-24">
@@ -226,22 +393,33 @@ function Home() {
 
           <div className="grid md:grid-cols-3 gap-8 mt-14">
 
-            <div>
-              <div className="text-3xl mb-5">🎟️</div>
+            {/* Easy Booking */}
+
+            <div className="group">
+
+              <div className="text-3xl mb-5 transition-transform duration-300 group-hover:scale-110">
+                🎟️
+              </div>
 
               <h3 className="text-xl font-semibold">
                 Easy booking
               </h3>
 
               <p className="text-gray-400 mt-3 leading-relaxed">
-                Find your event, choose your tickets and complete
-                your booking in just a few clicks.
+                Find your event, choose your tickets
+                and complete your booking in just a few clicks.
               </p>
+
             </div>
 
 
-            <div>
-              <div className="text-3xl mb-5">🔒</div>
+            {/* Secure Payments */}
+
+            <div className="group">
+
+              <div className="text-3xl mb-5 transition-transform duration-300 group-hover:scale-110">
+                🔒
+              </div>
 
               <h3 className="text-xl font-semibold">
                 Secure payments
@@ -251,11 +429,17 @@ function Home() {
                 Your payments are processed securely through
                 trusted online payment infrastructure.
               </p>
+
             </div>
 
 
-            <div>
-              <div className="text-3xl mb-5">📱</div>
+            {/* Digital Tickets */}
+
+            <div className="group">
+
+              <div className="text-3xl mb-5 transition-transform duration-300 group-hover:scale-110">
+                📱
+              </div>
 
               <h3 className="text-xl font-semibold">
                 Digital tickets
@@ -265,6 +449,7 @@ function Home() {
                 Get your digital ticket with a unique QR code
                 after completing your booking.
               </p>
+
             </div>
 
           </div>
@@ -274,7 +459,10 @@ function Home() {
       </section>
 
 
-      {/* CTA */}
+      {/* ========================================
+          CTA
+      ======================================== */}
+
       <section className="max-w-7xl mx-auto px-6 py-24">
 
         <div className="rounded-3xl bg-white text-black p-10 md:p-16 text-center">
@@ -284,13 +472,20 @@ function Home() {
           </h2>
 
           <p className="text-gray-600 mt-4 max-w-xl mx-auto">
-            Discover events happening around you and book
-            your tickets today.
+            Discover events happening around you and
+            book your tickets today.
           </p>
 
-          <button className="mt-8 px-8 py-4 rounded-xl bg-black text-white font-semibold hover:bg-gray-800 transition">
-            Explore Events →
-          </button>
+
+          <Link
+            to="/events"
+            className="inline-flex items-center mt-8 px-8 py-4 rounded-xl bg-black text-white font-semibold hover:bg-gray-800 transition"
+          >
+            Explore Events
+            <span className="ml-2">
+              →
+            </span>
+          </Link>
 
         </div>
 

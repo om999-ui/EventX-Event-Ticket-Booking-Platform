@@ -2,9 +2,11 @@ const crypto = require("crypto")
 
 const Event = require("../models/Event")
 const Booking = require("../models/Booking")
+
 const {
   createPaymentOrder,
 } = require("../services/paymentService")
+
 
 // ========================================
 // Create Razorpay Order
@@ -14,6 +16,7 @@ const createOrder = async (req, res) => {
   try {
     const { eventId, quantity } = req.body
 
+    // Validate required fields
     if (!eventId || !quantity) {
       return res.status(400).json({
         success: false,
@@ -21,6 +24,7 @@ const createOrder = async (req, res) => {
       })
     }
 
+    // Validate quantity
     if (quantity < 1) {
       return res.status(400).json({
         success: false,
@@ -28,7 +32,7 @@ const createOrder = async (req, res) => {
       })
     }
 
-    // Get event from database
+    // Get event
     const event = await Event.findById(eventId)
 
     if (!event) {
@@ -47,15 +51,19 @@ const createOrder = async (req, res) => {
     }
 
     // Calculate amount on backend
-    const totalAmount = event.ticketPrice * quantity
+    const totalAmount =
+      event.ticketPrice * quantity
 
+    // Create unique receipt
     const receipt = `eventx_${Date.now()}`
 
+    // Create Razorpay order
     const order = await createPaymentOrder({
       amount: totalAmount,
       receipt,
     })
 
+    // Send order details to frontend
     res.status(201).json({
       success: true,
       message: "Payment order created successfully",
@@ -70,8 +78,12 @@ const createOrder = async (req, res) => {
       quantity,
       totalAmount,
     })
+
   } catch (error) {
-    console.error("Create payment order error:", error)
+    console.error(
+      "Create payment order error:",
+      error
+    )
 
     res.status(500).json({
       success: false,
@@ -96,6 +108,7 @@ const verifyPayment = async (req, res) => {
       razorpay_signature,
     } = req.body
 
+    // Validate payment details
     if (
       !eventId ||
       !quantity ||
@@ -109,26 +122,42 @@ const verifyPayment = async (req, res) => {
       })
     }
 
-    // Create signature
-    const generatedSignature = crypto
-      .createHmac(
-        "sha256",
-        process.env.RAZORPAY_KEY_SECRET
-      )
-      .update(
-        `${razorpay_order_id}|${razorpay_payment_id}`
-      )
-      .digest("hex")
 
-    // Compare signatures
-    if (generatedSignature !== razorpay_signature) {
+    // ========================================
+    // Generate Razorpay Signature
+    // ========================================
+
+    const generatedSignature =
+      crypto
+        .createHmac(
+          "sha256",
+          process.env.RAZORPAY_KEY_SECRET
+        )
+        .update(
+          `${razorpay_order_id}|${razorpay_payment_id}`
+        )
+        .digest("hex")
+
+
+    // ========================================
+    // Verify Signature
+    // ========================================
+
+    if (
+      generatedSignature !==
+      razorpay_signature
+    ) {
       return res.status(400).json({
         success: false,
         message: "Payment verification failed",
       })
     }
 
-    // Get event
+
+    // ========================================
+    // Get Event
+    // ========================================
+
     const event = await Event.findById(eventId)
 
     if (!event) {
@@ -138,54 +167,134 @@ const verifyPayment = async (req, res) => {
       })
     }
 
-    // Check ticket availability again
-    if (event.availableTickets < quantity) {
+
+    // ========================================
+    // Check Ticket Availability
+    // ========================================
+
+    if (
+      event.availableTickets < quantity
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Tickets are no longer available",
+        message:
+          "Tickets are no longer available",
       })
     }
 
-    // Calculate total from database
-    const totalAmount = event.ticketPrice * quantity
 
-    // Create booking
-    const booking = await Booking.create({
-      user: req.user._id,
-      event: event._id,
-      quantity,
-      totalAmount,
-      status: "confirmed",
-    })
+    // ========================================
+    // Calculate Total
+    // ========================================
 
-    // Reduce available tickets
+    const totalAmount =
+      event.ticketPrice * quantity
+
+
+    // ========================================
+    // Prevent Duplicate Booking
+    // ========================================
+
+    const existingBooking =
+      await Booking.findOne({
+        razorpayPaymentId:
+          razorpay_payment_id,
+      })
+
+    if (existingBooking) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "This payment has already been processed",
+      })
+    }
+
+
+    // ========================================
+    // Create Booking
+    // ========================================
+
+    const booking =
+      await Booking.create({
+        user: req.user._id,
+
+        event: event._id,
+
+        quantity,
+
+        totalAmount,
+
+        status: "confirmed",
+
+        // Save Razorpay details
+        razorpayOrderId:
+          razorpay_order_id,
+
+        razorpayPaymentId:
+          razorpay_payment_id,
+      })
+
+
+    // ========================================
+    // Reduce Available Tickets
+    // ========================================
+
     event.availableTickets -= quantity
 
     await event.save()
 
+
+    // ========================================
+    // Response
+    // ========================================
+
     res.status(200).json({
       success: true,
-      message: "Payment verified and booking confirmed",
+
+      message:
+        "Payment verified and booking confirmed",
 
       booking: {
         id: booking._id,
+
         event: event.title,
-        quantity: booking.quantity,
-        totalAmount: booking.totalAmount,
-        status: booking.status,
+
+        quantity:
+          booking.quantity,
+
+        totalAmount:
+          booking.totalAmount,
+
+        status:
+          booking.status,
+
+        razorpayOrderId:
+          booking.razorpayOrderId,
+
+        razorpayPaymentId:
+          booking.razorpayPaymentId,
       },
     })
+
   } catch (error) {
-    console.error("Payment verification error:", error)
+    console.error(
+      "Payment verification error:",
+      error
+    )
 
     res.status(500).json({
       success: false,
-      message: "Payment verification failed",
+      message:
+        "Payment verification failed",
       error: error.message,
     })
   }
 }
 
+
+// ========================================
+// Exports
+// ========================================
 
 module.exports = {
   createOrder,

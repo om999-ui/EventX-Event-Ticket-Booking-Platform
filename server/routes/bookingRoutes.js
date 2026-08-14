@@ -10,10 +10,6 @@ const protect = require("../middleware/authMiddleware")
 const router = express.Router()
 
 
-// Create booking
-router.post("/", protect, createBooking)
-
-
 // Get logged-in user's bookings
 router.get("/my", protect, getMyBookings)
 

@@ -7,95 +7,148 @@ import Events from "./pages/Events"
 import EventDetails from "./pages/EventDetails"
 import Login from "./pages/Login"
 import Register from "./pages/Register"
-import Checkout from "./pages/Checkout"
 import MyBookings from "./pages/MyBookings"
-import OrganizerDashboard from "./pages/OrganizerDashboard"
-import AdminDashboard from "./pages/AdminDashboard"
 import Booking from "./pages/Booking"
 import Ticket from "./pages/Ticket"
-import CreateEvent from "./pages/CreateEvent"
-import EditEvent from "./pages/EditEvent"
-import OrganizerBookings from "./pages/OrganizerBookings"
+
+import OrganizerDashboard from "./pages/OrganizerDashboard"
+import OrganizerCreateEvent from "./pages/OrganizerCreateEvent"
+import OrganizerEvents from "./pages/OrganizerEvents"
+import OrganizerEditEvent from "./pages/OrganizerEditEvent"
+import OrganizerEventBookings from "./pages/OrganizerEventBookings"
+
+import AdminDashboard from "./pages/AdminDashboard"
+import ProtectedRoute from "./components/auth/ProtectedRoute"
+import NavigationProgress from "./components/layout/NavigationProgress"
+import { ToastProvider } from "./context/ToastContext"
+import Profile from "./pages/Profile"
 
 function App() {
   return (
-    <BrowserRouter>
+    <ToastProvider>
+      <BrowserRouter>
 
-      <Navbar />
+        <Navbar />
+        <NavigationProgress />
+        <Routes>
 
-      <Routes>
+          {/* ========================================
+            Public Routes
+        ======================================== */}
 
-        <Route path="/" element={<Home />} />
+          <Route
+            path="/"
+            element={<Home />}
+          />
 
-        <Route path="/events" element={<Events />} />
+          <Route
+            path="/events"
+            element={<Events />}
+          />
 
-        <Route
-          path="/events/:id"
-          element={<EventDetails />}
-        />
+          <Route
+            path="/events/:id"
+            element={<EventDetails />}
+          />
 
-        <Route
-          path="/events/:id/book"
-          element={<Booking />}
-        />
+          <Route
+            path="/login"
+            element={<Login />}
+          />
 
-        <Route
-          path="/my-bookings"
-          element={<MyBookings />}
-        />
+          <Route
+            path="/register"
+            element={<Register />}
+          />
 
-        <Route
-          path="/my-bookings/:bookingId"
-          element={<Ticket />}
-        />
 
-        <Route
-          path="/organizer/dashboard"
-          element={<OrganizerDashboard />}
-        />
+          {/* ========================================
+            User Routes
+        ======================================== */}
 
-        <Route
-          path="/organizer/events/create"
-          element={<CreateEvent />}
-        />
-        <Route
-          path="/organizer/events/:id/edit"
-          element={<EditEvent />}
-        />
+          <Route
+            path="/events/:id/book"
+            element={<Booking />}
+          />
 
-        <Route
-          path="/organizer/events/:id/bookings"
-          element={<OrganizerBookings />}
-        />
-        <Route
-          path="/admin/dashboard"
-          element={<AdminDashboard />}
-        />
+          <Route
+            path="/my-bookings"
+            element={<MyBookings />}
+          />
 
-        <Route path="/login" element={<Login />} />
+          <Route
+            path="/my-bookings/:bookingId"
+            element={<Ticket />}
+          />
 
-        <Route path="/register" element={<Register />} />
+          <Route path="/profile" element={<Profile />} />
 
-        <Route path="/checkout" element={<Checkout />} />
+          {/* ========================================
+            Organizer Routes
+        ======================================== */}
 
-        <Route
-          path="/my-bookings"
-          element={<MyBookings />}
-        />
+          <Route
+            path="/organizer/dashboard"
+            element={
+              <ProtectedRoute roles={["organizer"]}>
+                <OrganizerDashboard />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/organizer"
-          element={<OrganizerDashboard />}
-        />
+          <Route
+            path="/organizer/events"
+            element={
+              <ProtectedRoute roles={["organizer"]}>
+                <OrganizerEvents />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/admin"
-          element={<AdminDashboard />}
-        />
+          <Route
+            path="/organizer/events/create"
+            element={
+              <ProtectedRoute roles={["organizer"]}>
+                <OrganizerCreateEvent />
+              </ProtectedRoute>
+            }
+          />
 
-      </Routes>
+          <Route
+            path="/organizer/events/:id/edit"
+            element={
+              <ProtectedRoute roles={["organizer"]}>
+                <OrganizerEditEvent />
+              </ProtectedRoute>
+            }
+          />
 
-    </BrowserRouter>
+          <Route
+            path="/organizer/events/:id/bookings"
+            element={
+              <ProtectedRoute roles={["organizer"]}>
+                <OrganizerEventBookings />
+              </ProtectedRoute>
+            }
+          />
+
+
+          {/* ========================================
+            Admin Routes
+        ======================================== */}
+
+          <Route
+            path="/admin/dashboard"
+            element={
+              <ProtectedRoute roles={["admin"]}>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+
+      </BrowserRouter>
+    </ToastProvider>
   )
 }
 

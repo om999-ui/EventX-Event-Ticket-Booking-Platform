@@ -1,20 +1,29 @@
 import api from "./api"
 
-// Get organizer dashboard statistics
+// ========================================
+// Get Organizer Dashboard
+// ========================================
+
 export const getOrganizerDashboard = async () => {
   const response = await api.get("/organizer/dashboard")
 
   return response.data
 }
 
-// Get organizer events
+// ========================================
+// Get Organizer Events
+// ========================================
+
 export const getOrganizerEvents = async () => {
   const response = await api.get("/organizer/events")
 
   return response.data
 }
 
-// Create event
+// ========================================
+// Create Event
+// ========================================
+
 export const createOrganizerEvent = async (eventData) => {
   const response = await api.post(
     "/organizer/events",
@@ -24,7 +33,10 @@ export const createOrganizerEvent = async (eventData) => {
   return response.data
 }
 
-// Update event
+// ========================================
+// Update Event
+// ========================================
+
 export const updateOrganizerEvent = async (
   eventId,
   eventData
@@ -37,10 +49,11 @@ export const updateOrganizerEvent = async (
   return response.data
 }
 
-// Delete event
-export const deleteOrganizerEvent = async (
-  eventId
-) => {
+// ========================================
+// Delete Event
+// ========================================
+
+export const deleteOrganizerEvent = async (eventId) => {
   const response = await api.delete(
     `/organizer/events/${eventId}`
   )
@@ -48,10 +61,11 @@ export const deleteOrganizerEvent = async (
   return response.data
 }
 
-// Get bookings for an event
-export const getEventBookings = async (
-  eventId
-) => {
+// ========================================
+// Get Event Bookings
+// ========================================
+
+export const getEventBookings = async (eventId) => {
   const response = await api.get(
     `/organizer/events/${eventId}/bookings`
   )
